@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم قالب برنامه هفتگی</title>
+<style>
+:root{
+ --sat:#d85bc8;--sun:#477fce;--mon:#45a58a;--tue:#e5a13b;
+ --wed:#7868c7;--thu:#df6b75;--fri:#607d8b;
+ --ink:#24313b;--line:#d8dee5;--paper:#fff;--soft:#f4f7fa
+}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f5;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+main{max-width:1320px;margin:24px auto;padding:18px}
+.panel{background:#fff;border:1px solid #dfe4ea;border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 4px 16px #23364a0b}
+h1{font-size:23px;margin:0 0 10px;color:#344a60}
+label{display:block;font-weight:bold;margin:13px 0 7px}
+input,textarea{width:100%;font:inherit;border:1px solid #cbd4de;border-radius:8px;padding:11px;background:#fff;outline-color:#647f9a}
+textarea{min-height:290px;line-height:2;white-space:pre-wrap}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:inherit;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;background:#405d79;color:#fff;font-weight:bold}
+button.print{background:#19856e}button.clear{background:#7b8793}
+.note{font-size:13px;color:#637180;line-height:1.9}
+#sheet{background:var(--paper);padding:22px;border:1px solid #dfe4ea;border-radius:12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:3px solid #405d79;padding-bottom:14px;margin-bottom:18px}
+.sheet-head h2{margin:0;font-size:24px;color:#344a60}
+.meta{line-height:2.1;font-size:13px}
+.brand{text-align:left;color:#667789;font-weight:bold;line-height:2}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;align-items:stretch}
+.day{border:1px solid #cbd3dc;border-radius:9px;overflow:hidden;min-width:0;background:#fff;box-shadow:0 2px 6px #24364a0a}
+.day-title{color:white;text-align:center;font-weight:bold;padding:8px 5px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.day-title-label{flex:1}
+.day-edit-btn{font:inherit;font-size:10px;padding:5px 7px;background:#ffffff30;border:1px solid #ffffff90;color:#fff;border-radius:5px;white-space:nowrap}
+.day.editing .day-edit-btn{background:#fff;color:#344a60;border-color:#fff}
+.editable-field{display:block;width:100%;min-width:0;border:1px solid transparent;border-radius:4px;padding:2px 3px;outline:none}
+.day.editing .editable-field{background:#fff;border-color:#8ba5c0;min-height:25px}
+.day.editing .editable-field:focus{border-color:#2d78bd;box-shadow:0 0 0 2px #2d78bd22}
+.day:nth-child(1) .day-title{background:var(--sat)}
+.day:nth-child(2) .day-title{background:var(--sun)}
+.day:nth-child(3) .day-title{background:var(--mon)}
+.day:nth-child(4) .day-title{background:var(--tue)}
+.day:nth-child(5) .day-title{background:var(--wed)}
+.day:nth-child(6) .day-title{background:var(--thu)}
+.day:nth-child(7) .day-title{background:var(--fri)}
+.task{padding:10px 8px;border-top:1px solid #e6ebf0;min-height:106px;break-inside:avoid}
+.task:nth-child(odd){background:#f8fafc}
+.subject{font-weight:bold;font-size:13px;color:#344a60;margin-bottom:6px}
+.topic{font-size:11px;line-height:1.8;overflow-wrap:anywhere;white-space:normal}
+.details{display:grid;gap:4px;margin-top:8px}
+.details span{font-size:10px;background:#fff;border:1px solid #dce3e9;border-radius:5px;padding:4px 5px;color:#455768}
+.empty{padding:24px 4px;text-align:center;color:#a0aab5;font-size:12px}
+.routines{margin-top:14px;background:#e64d56;color:white;border-radius:7px;padding:10px 12px;font-weight:bold}
+@media(max-width:900px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{size:A4 landscape;margin:7mm}
+ body{background:white}
+ main{max-width:none;margin:0;padding:0}
+ .panel,.no-print{display:none!important}
+ #sheet{border:0;border-radius:0;padding:0;box-shadow:none}
+ .sheet-head{margin-bottom:10px;padding-bottom:8px}
+ .week{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ .day{border-radius:4px;box-shadow:none}
+ .day-title{font-size:10px;padding:7px 3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .day-edit-btn{display:none!important}
+ .task{padding:5px 3px;min-height:70px}
+ .subject{font-size:9px}
+ .topic{font-size:8px;line-height:1.5}
+ .details span{font-size:7px;padding:2px}
+ .sheet-head h2{font-size:17px}
+ .meta,.brand{font-size:9px}
+ .routines{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* چیدمان افقی: هر روز یک ردیف و فعالیت‌های آن در همان ردیف */
+.week{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+}
+.day{
+ display:flex;
+ flex-direction:row;
+ align-items:stretch;
+ width:100%;
+}
+.day-title{
+ flex:0 0 112px;
+ flex-direction:column;
+ justify-content:center;
+}
+.day-title-label{flex:0 0 auto}
+.day-edit-btn{margin-top:5px}
+.task{
+ flex:1 1 0;
+ min-width:0;
+ min-height:82px;
+ border-top:0;
+ border-right:1px solid #e6ebf0;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+}
+.task:nth-child(odd){background:#f8fafc}
+.day .empty{
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+}
+@media(max-width:900px){
+ .week{display:flex;flex-direction:column}
+ .day-title{flex-basis:90px}
+ .task{min-width:0}
+}
+@media print{
+ .week{display:flex;flex-direction:column;gap:3px}
+ .day{display:flex;flex-direction:row;break-inside:avoid}
+ .day-title{flex:0 0 82px;flex-direction:column;font-size:9px}
+ .task{flex:1 1 0;min-width:0;min-height:58px;padding:3px 4px;border-top:0;border-right:1px solid #e6ebf0}
+ .day .empty{padding:5px}
+ .subject{font-size:8px;margin-bottom:2px}
+ .topic{font-size:7px;line-height:1.35}
+ .details{gap:2px;margin-top:3px}
+ .details span,.detail-row{font-size:6px;padding:1px 2px}
+}
+
+
+@media print{
+ body{
+  font-family:"Vazirmatn","IRANSans","Tahoma","Segoe UI",sans-serif;
+  color:#182635;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+ }
+ #sheet{font-family:"Vazirmatn","IRANSans","Tahoma","Segoe UI",sans-serif}
+ .sheet-head h2{font-size:29px;font-weight:800;letter-spacing:0}
+ .meta,.brand{font-size:17px;line-height:2;font-weight:600}
+ .day-title{font-size:17px;font-weight:800;line-height:1.6}
+ .task{min-height:82px;padding:7px 7px}
+ .subject{font-size:18px;line-height:1.8;font-weight:800;margin-bottom:4px}
+ .topic{font-size:16px;line-height:1.9;font-weight:500;overflow-wrap:anywhere}
+ .details{gap:4px;margin-top:6px}
+ .details span,.detail-row{font-size:15px;line-height:1.7;font-weight:600;padding:3px 5px}
+ .routines{font-size:17px;line-height:2;padding:8px 11px}
+ .empty{font-size:16px}
+}
+
+/* پس‌زمینه‌ی ملایم و هماهنگ هر ردیف با رنگ عنوان همان روز */
+.day:nth-child(1){background:#fdf1fb;border-color:#efc9e9}
+.day:nth-child(2){background:#f0f5fd;border-color:#cbdcf5}
+.day:nth-child(3){background:#eff9f5;border-color:#c7e8dc}
+.day:nth-child(4){background:#fff8eb;border-color:#f3dfb8}
+.day:nth-child(5){background:#f4f1fc;border-color:#d9d1f2}
+.day:nth-child(6){background:#fff2f3;border-color:#f2cdd1}
+.day:nth-child(7){background:#f1f5f7;border-color:#d2dfe4}
+.day .task,.day .task:nth-child(odd){background:transparent}
+.day .task{border-right-color:#ffffffb8}
+@media print{
+ .day,.day .task,.day .task:nth-child(odd){-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+</style>
+</head>
+<body>
+<main>
+<section class="panel no-print">
+<h1>برنامه هفتگی</h1>
+ 
+<label for="student">نام و نام خانوادگی (برای نام فایل PDF)</label>
+<input id="student" placeholder="نام و نام خانوادگی">
+<label for="grade">رشته و پایه تحصیلی</label>
+<input id="grade" placeholder="مثلاً تجربی — پایه دوازدهم">
+<label for="program">متن برنامه هفتگی</label>
+<textarea id="program" placeholder="زمان هر بخش: ۲ ساعت، ۱ ساعت، ۳۰ دقیقه&#10;شنبه: ریاضی فصل ... + زبان، لغات درس ... + زیست فصل ..."></textarea>
+<div class="actions">
+<button onclick="renderSchedule()">تبدیل متن به جدول</button>
+<button class="print" onclick="printSchedule()">نسخه قابل چاپ / ذخیره PDF</button>
+<button class="clear" onclick="resetForm()">پاک‌کردن فرم</button>
+</div>
+ 
+</section>
+<section id="sheet">
+<header class="sheet-head">
+<div><h2>برنامه هفتگی</h2><div class="meta">نام و نام خانوادگی: <strong id="outName">—</strong><br>رشته و پایه تحصیلی: <span id="outGrade">—</span></div></div>
+<div class="brand">موسسه / مجموعه آموزشی<br>برنامه شخصی</div>
+</header>
+<div class="week" id="week"></div>
+<div class="routines">روتین‌ها: ................................................................................................................................................................................</div>
+</section>
+</main>
+<script>
+const days=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه"];
+const faDigits="۰۱۲۳۴۵۶۷۸۹";
+function normalize(s){return s.replace(/[۰-۹]/g,d=>faDigits.indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\u200c/g," ")}
+function durationOf(s){
+ const t=normalize(s);
+ let m=t.match(/(\d+(?:\.\d+)?)\s*ساعت(?:\s*و\s*(\d+)\s*دقیقه)?/);
+ if(m){
+  let total=Math.round(Number(m[1])*60)+(Number(m[2]||0));
+  let h=Math.floor(total/60),min=total%60;
+  return (h?h+" ساعت":"")+(h&&min?" و ":"")+(min?min+" دقیقه":"")||"۰ دقیقه";
+ }
+ m=t.match(/(\d+)\s*دقیقه/);
+ if(m)return m[1]+" دقیقه";
+ m=t.match(/نیم\s*ساعت/);
+ if(m)return "۳۰ دقیقه";
+ return "—";
+}
+function removeDurationText(s){
+ return s.replace(/\d+(?:\.\d+)?\s*ساعت(?:\s*و\s*\d+\s*دقیقه)?/g," ")
+         .replace(/\d+\s*دقیقه/g," ")
+         .replace(/نیم\s*ساعت/g," ")
+         .replace(/^\s*(?:زمان|مدت)\s*[:：\-]?\s*/," ")
+         .replace(/\s+/g," ").trim();
+}
+function clean(s){return s.replace(/\s+/g," ").trim()}
+function parseTask(raw, fallbackTime="—"){
+ let src=clean(raw),norm=normalize(src);
+ let time=durationOf(src);
+ if(time==="—")time=fallbackTime;
+ let tests=(norm.match(/(\d+)\s*تست/g)||[]).map(x=>x.match(/\d+/)[0]);
+ let testCount=tests.length?tests.join(" + "):"—";
+ let topic=src
+   .replace(/[\(\[][^)\]]*[\)\]]/g," ")
+   .replace(/\d+\s*تست/g," ");
+ topic=removeDurationText(topic);
+ const subjects=["ریاضی","عربی","زیست","تاریخ","ادبیات","فیزیک","شیمی","پارت جبرانی","پارت","درس و تکالیف مدرسه","درس","زبان","انگلیسی","لغات"];
+ let subject=subjects.find(x=>normalize(topic).startsWith(x))||"فعالیت";
+ let detail=clean(topic.slice(subject.length));
+ if(subject==="پارت")subject="پارت جبرانی";
+ if(subject==="درس و تکالیف مدرسه"){subject="مدرسه";detail="درس و تکالیف مدرسه"+(detail?" "+detail:"")}
+ return {subject,topic:detail||"—",time,testCount};
+}
+function leadingTimeList(lines){
+ // زمان‌هایی که جداگانه در ابتدای متن و پیش از روزها نوشته شده‌اند،
+ // به‌ترتیب به فعالیت‌هایی اختصاص می‌یابند که زمان مستقل ندارند.
+ let found=[];
+ for(const line of lines){
+  if(/^\s*(شنبه|یکشنبه|دوشنبه|سه\s*شنبه|سه‌شنبه|چهارشنبه|پنجشنبه|پنج\s*شنبه|جمعه)\s*[:：]/.test(line))break;
+  if(!/(زمان\s*ها|زمان هر بخش|مدت هر بخش|زمان‌بندی|مدت‌ها)/i.test(normalize(line)))continue;
+  const normalized=normalize(line);
+  const matches=normalized.match(/\d+(?:\.\d+)?\s*ساعت(?:\s*و\s*\d+\s*دقیقه)?|\d+\s*دقیقه|نیم\s*ساعت/g)||[];
+  matches.forEach(value=>found.push(durationOf(value)));
+ }
+ return found;
+}
+function makeEditable(el, value, className){
+ let node=document.createElement("div");
+ node.className=className+" editable-field";
+ node.textContent=value;
+ node.contentEditable="false";
+ node.spellcheck=false;
+ return node;
+}
+function toggleDayEdit(button){
+ const day=button.closest(".day");
+ const editing=day.classList.toggle("editing");
+ day.querySelectorAll(".editable-field").forEach(field=>{
+  field.contentEditable=editing?"true":"false";
+ });
+ button.textContent=editing?"ذخیره":"ویرایش";
+ if(editing){
+  const first=day.querySelector(".editable-field");
+  if(first)first.focus();
+ }
+}
+function renderSchedule(){
+ document.getElementById("outName").textContent=document.getElementById("student").value.trim()||"—";
+ document.getElementById("outGrade").textContent=document.getElementById("grade").value.trim()||"—";
+ let lines=document.getElementById("program").value.split(/\n+/),byDay={};
+ let timeQueue=leadingTimeList(lines),timeIndex=0;
+ lines.forEach(line=>{
+  let m=line.match(/^\s*(شنبه|یکشنبه|دوشنبه|سه\s*شنبه|سه‌شنبه|چهارشنبه|پنجشنبه|پنج\s*شنبه|جمعه)\s*[:：]\s*(.*)$/);
+  if(!m)return;
+  let day=clean(m[1]).replace(/\s/g,"");if(day==="سهشنبه")day="سه‌شنبه";
+  let chunks=(m[2].match(/[^+]+/g)||[]).map(x=>clean(x)).filter(Boolean);
+  byDay[day]=chunks.map(chunk=>{
+   let localTime=durationOf(chunk);
+   let fallback="—";
+   if(localTime==="—" && timeIndex<timeQueue.length)fallback=timeQueue[timeIndex++];
+   return parseTask(chunk,fallback);
+  });
+ });
+ let container=document.getElementById("week");container.innerHTML="";
+ days.forEach(day=>{
+  let col=document.createElement("div");col.className="day";
+  let head=document.createElement("div");head.className="day-title";
+  let label=document.createElement("span");label.className="day-title-label";label.textContent=day;
+  let edit=document.createElement("button");edit.type="button";edit.className="day-edit-btn";edit.textContent="ویرایش";
+  edit.onclick=()=>toggleDayEdit(edit);
+  head.append(label,edit);col.appendChild(head);
+  let tasks=byDay[day]||[];
+  if(!tasks.length){let e=document.createElement("div");e.className="empty";e.textContent="—";col.appendChild(e)}
+  tasks.forEach(t=>{
+   let item=document.createElement("div");item.className="task";
+   let sub=makeEditable(null,t.subject,"subject");
+   let top=makeEditable(null,t.topic,"topic");
+   let details=document.createElement("div");details.className="details";
+   [["زمان",t.time],["تست",t.testCount]].forEach(([k,v])=>{
+    let s=document.createElement("div");s.className="detail-row";
+    let key=document.createElement("strong");key.textContent=k+" : ";
+    let value=makeEditable(null,v,"detail-value");
+    s.append(key,value);details.appendChild(s);
+   });
+   item.append(sub,top,details);col.appendChild(item);
+  });
+  container.appendChild(col);
+ });
+}
+function printSchedule(){
+ document.getElementById("outName").textContent=document.getElementById("student").value.trim()||"—";
+ document.getElementById("outGrade").textContent=document.getElementById("grade").value.trim()||"—";
+ document.querySelectorAll(".day.editing").forEach(day=>{
+  day.classList.remove("editing");
+  day.querySelectorAll(".editable-field").forEach(field=>field.contentEditable="false");
+  const button=day.querySelector(".day-edit-btn");if(button)button.textContent="ویرایش";
+ });
+ let name=document.getElementById("student").value.trim().replace(/[\\/:*?"<>|]/g,"-")||"برنامه هفتگی";
+ document.title=name+" - برنامه هفتگی";
+ window.print();
+}
+function resetForm(){document.getElementById("student").value="";document.getElementById("grade").value="";document.getElementById("program").value="";renderSchedule()}
+renderSchedule();
+</script>
+</body>
+</html>
